@@ -1,0 +1,84 @@
+models:
+  policy_model: "google/gemma-3-270m-it"
+  reward_model: "qwen/qwen3-235b-a22b"
+  value_network:
+    hidden_size: 512
+    input_size: 640  # Gemma-3-270m embedding dimension
+
+  # Model saving configuration
+  save_model_name: "fine_tuned_model"
+
+api:
+  # NVIDIA API configuration
+  openai_api_key: "your OpenAI API key"
+  base_url: "https://integrate.api.nvidia.com/v1"
+
+  # Retry and rate limiting configuration
+  max_retries: 3
+  retry_delay: 2  # seconds (with exponential backoff)
+  rate_limit_pause: 60  # seconds
+  rate_limit_count: 30
+
+  # Generation parameters for reward model API calls
+  temperature: 0.0
+  top_p: 0.7
+  max_tokens: 10
+  thinking_enabled: false
+  reasoning_enabled: false
+
+  # Qwen generation parameters (for _generate_with_qwen method)
+  qwen_generation:
+    temperature: 0.2
+    top_p: 0.7
+    max_tokens: 8192
+    thinking: false
+    reasoning: false
+
+llm:
+  enabled: true
+  model_name: "google/gemma-3-270m"
+  dataset_name: "microsoft/claimify-dataset"
+  save_dirname: "gemma-3-270m"
+  max_new_tokens: 100
+
+  # Gemma generation parameters (for _generate_with_gemma method)
+  gemma_generation:
+    max_new_tokens: 400
+
+data_ingestion:
+  artifact_dir: "artifacts"
+
+# Logging configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  console_level: "WARNING"  # Console log level (to reduce noise)
+  file_level: "INFO"  # File log level (more detailed)
+  debug_mode: false  # Set to true to enable DEBUG level logging and more verbose output
+
+training_params:
+  # PPO parameters
+  ppo_clip_epsilon: 0.2
+  value_coef: 0.5
+  num_epochs: 10
+  ppo_mini_epochs: 4
+  mini_batch_size: 1
+  ppo_update_steps: 4
+  learning_rate: 0.00001
+  
+  # Advantage calculation
+  gamma: 0.99
+  tau: 0.95
+  
+  # Default rewards
+  default_reward: 0.0
+  neutral_reward: 0.0
+  
+  # Model saving
+  save_every: 1  # Save model every N epochs
+  
+  # Optimizer parameters
+  optimizer:
+    betas: [0.9, 0.999]  # Coefficients for computing running averages of gradient and its square
+    weight_decay: 0.01   # Weight decay (L2 penalty)
+    eps: 1e-8            # Term added to the denominator to improve numerical stability
